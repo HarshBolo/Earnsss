@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CheetahEarns - Earn Rewards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a00, #ff5e00);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .screen {
+            display: none;
+            padding: 20px;
+            width: 100%;
+            min-height: 100vh;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .user-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .coin-balance {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .coin-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+        }
+        
+        .main-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff5e00;
+            border: none;
+            border-radius: 15px;
+            padding: 20px 10px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+        
+        .menu-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .menu-icon {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+        
+        .ad-container {
+            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            background: white;
+            padding: 5px;
+            text-align: center;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-btn {
+            background: white;
+            color: #ff5e00;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .google-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+        
+        /* Daily Reward Screen */
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .day {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .day.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff5e00;
+            font-weight: bold;
+        }
+        
+        .checkin-btn {
+            background: white;
+            color: #ff5e00;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Spin Screen */
+        .wheel-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #fff;
+            box-shadow: 0 0 0 5px #ff5e00, 0 0 20px rgba(0, 0, 0, 0.3);
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        
+        .wheel-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .spin-btn {
+            background: white;
+            color: #ff5e00;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 16px;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .spins-left {
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        /* Game Screens */
+        .game-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .dice {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5e00;
+        }
+        
+        .bet-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .bet-btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff5e00;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-weight: bold;
+        }
+        
+        .bet-amount {
+            margin: 20px 0;
+        }
+        
+        .bet-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            margin-top: 10px;
+        }
+        
+        /* Payout Screen */
+        .payout-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .payout-btn {
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff5e00;
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .upi-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            margin: 20px 0;
+        }
+        
+        .submit-btn {
+            background: white;
+            color: #ff5e00;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .screen-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        /* Animations */
+        @keyframes diceRoll {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .rolling {
+            animation: diceRoll 0.5s infinite;
+        }
+        
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        .win {
+            color: #4caf50;
+        }
+        
+        .lose {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="logo">CheetahEarns</div>
+            <p>Login to start earning rewards!</p>
+            <button id="google-login" class="login-btn">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" class="google-icon">
+                Sign in with Google
+            </button>
+        </div>
+    </div>
+    
+    <!-- Home Screen -->
+    <div id="home-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">☰</button>
+            <div class="user-info" id="user-name">Guest</div>
+            <div class="coin-balance">
+                <img src="https://cdn-icons-png.flaticon.com/512/3132/3132693.png" class="coin-icon">
+                <span id="coins">0</span>
+            </div>
+        </div>
+        
+        <h2 class="screen-title">Earn Coins</h2>
+        
+        <div class="main-menu">
+            <button class="menu-btn" onclick="showScreen('daily-screen')">
+                <span class="menu-icon">🎁</span>
+                Daily Login
+            </button>
+            <button class="menu-btn" onclick="showScreen('ads-screen')">
+                <span class="menu-icon">📺</span>
+                Watch Ads
+            </button>
+            <button class="menu-btn" onclick="showScreen('spin-screen')">
+                <span class="menu-icon">🎡</span>
+                Spin Wheel
+            </button>
+            <button class="menu-btn" onclick="showScreen('dice-screen')">
+                <span class="menu-icon">🎲</span>
+                Dice Game
+            </button>
+            <button class="menu-btn" onclick="showScreen('coin-screen')">
+                <span class="menu-icon">🪙</span>
+                Coin Flip
+            </button>
+            <button class="menu-btn" onclick="showScreen('payout-screen')">
+                <span class="menu-icon">💸</span>
+                Payout
+            </button>
+        </div>
+        
+        <div class="ad-container">
+            <script async="async" data-cfasync="false" src="//pl22290821.profitablecpmgate.com/c7f7ab92878b00aa83d7237cf6f5a8f6/invoke.js"></script>
+            <div id="container-c7f7ab92878b00aa83d7237cf6f5a8f6"></div>
+        </div>
+    </div>
+    
+    <!-- Daily Reward Screen -->
+    <div id="daily-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Daily Reward</div>
+        </div>
+        
+        <p>Check in daily to earn more coins!</p>
+        
+        <div class="calendar">
+            <div class="day">Mon<br>5</div>
+            <div class="day">Tue<br>10</div>
+            <div class="day">Wed<br>20</div>
+            <div class="day">Thu<br>35</div>
+            <div class="day">Fri<br>50</div>
+            <div class="day">Sat<br>80</div>
+            <div class="day">Sun<br>150</div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button id="checkin-btn" class="checkin-btn">Check-in</button>
+            <p id="checkin-message" style="margin-top: 10px;"></p>
+        </div>
+    </div>
+    
+    <!-- Watch Ads Screen -->
+    <div id="ads-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Watch Ads</div>
+        </div>
+        
+        <p>Watch ads to earn coins (20 ads/day)</p>
+        <p id="ads-left">Ads left today: 20</p>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <button id="watch-ad-btn" class="checkin-btn">Watch Ad (5-50 coins)</button>
+            <p id="ad-message" style="margin-top: 10px;"></p>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <script async="async" data-cfasync="false" src="//pl22290836.profitablecpmgate.com/7c71f5271d84b16e2353be6fcda5377c/invoke.js"></script>
+            <div id="container-7c71f5271d84b16e2353be6fcda5377c"></div>
+        </div>
+    </div>
+    
+    <!-- Spin Wheel Screen -->
+    <div id="spin-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Spin Wheel</div>
+        </div>
+        
+        <p id="spins-left">Free spins left today: 5</p>
+        
+        <div class="wheel-container">
+            <div class="wheel" id="wheel">
+                <!-- Wheel sections will be added by JS -->
+            </div>
+            <button id="spin-btn" class="spin-btn">SPIN</button>
+        </div>
+        
+        <div id="spin-result" style="text-align: center; margin: 20px 0;"></div>
+    </div>
+    
+    <!-- Dice Game Screen -->
+    <div id="dice-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Dice Game</div>
+        </div>
+        
+        <div class="game-container">
+            <div class="dice-container" id="dice-container">
+                <div class="dice">?</div>
+                <div class="dice">?</div>
+                <div class="dice">?</div>
+            </div>
+            
+            <div class="bet-amount">
+                <label for="bet-amount">Bet Amount:</label>
+                <input type="number" id="bet-amount" class="bet-input" placeholder="Enter coins to bet" min="1">
+            </div>
+            
+            <div class="bet-options">
+                <button class="bet-btn" onclick="placeBet('small')">Small (3-10)</button>
+                <button class="bet-btn" onclick="placeBet('big')">Big (11-18)</button>
+            </div>
+            
+            <div id="dice-result" class="result"></div>
+        </div>
+    </div>
+    
+    <!-- Coin Flip Screen -->
+    <div id="coin-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Coin Flip</div>
+        </div>
+        
+        <div class="game-container">
+            <div style="text-align: center; margin: 20px 0;">
+                <div id="coin" style="font-size: 60px; margin: 20px 0;">🪙</div>
+            </div>
+            
+            <div class="bet-amount">
+                <label for="coin-bet-amount">Bet Amount:</label>
+                <input type="number" id="coin-bet-amount" class="bet-input" placeholder="Enter coins to bet" min="1">
+            </div>
+            
+            <div class="bet-options">
+                <button class="bet-btn" onclick="flipCoin('heads')">Heads</button>
+                <button class="bet-btn" onclick="flipCoin('tails')">Tails</button>
+            </div>
+            
+            <div id="coin-result" class="result"></div>
+        </div>
+    </div>
+    
+    <!-- Payout Screen -->
+    <div id="payout-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('home-screen')">←</button>
+            <div class="screen-title">Payout</div>
+        </div>
+        
+        <p>Redeem your coins for real money!</p>
+        
+        <div class="payout-options">
+            <button class="payout-btn" onclick="selectPayout(1000, 10)">
+                ₹10 Payout
+                <span>1000 coins</span>
+            </button>
+            <button class="payout-btn" onclick="selectPayout(5000, 50)">
+                ₹50 Payout
+                <span>5000 coins</span>
+            </button>
+            <button class="payout-btn" onclick="selectPayout(10000, 100)">
+                ₹100 Payout
+                <span>10000 coins</span>
+            </button>
+        </div>
+        
+        <input type="text" id="upi-id" class="upi-input" placeholder="Enter your UPI ID">
+        
+        <button id="submit-payout" class="submit-btn" onclick="submitPayout()">Submit Request</button>
+        
+        <p id="payout-message" style="text-align: center; margin-top: 10px;"></p>
+    </div>
+    
+    <!-- Firebase and App Script -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDtxcdIYY7TyT1InRuH29wCGdFzXzk6mao",
+            authDomain: "cheetahearns.firebaseapp.com",
+            projectId: "cheetahearns",
+            storageBucket: "cheetahearns.appspot.com",
+            messagingSenderId: "286119541068",
+            appId: "1:286119541068:web:574c20db66b0c1444677e9",
+            measurementId: "G-ZZJSMDX73S"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        
+        // App state
+        let user = null;
+        let userData = {
+            coins: 0,
+            adsToday: 0,
+            spinsLeft: 5,
+            lastCheckin: null,
+            lastPayouts: {}
+        };
+        
+        let selectedPayout = null;
+        
+        // DOM elements
+        const loginScreen = document.getElementById('login-screen');
+        const homeScreen = document.getElementById('home-screen');
+        const userNameEl = document.getElementById('user-name');
+        const coinsEl = document.getElementById('coins');
+        const checkinBtn = document.getElementById('checkin-btn');
+        const checkinMessage = document.getElementById('checkin-message');
+        const watchAdBtn = document.getElementById('watch-ad-btn');
+        const adMessage = document.getElementById('ad-message');
+        const adsLeftEl = document.getElementById('ads-left');
+        const spinBtn = document.getElementById('spin-btn');
+        const spinsLeftEl = document.getElementById('spins-left');
+        const wheel = document.getElementById('wheel');
+        const spinResult = document.getElementById('spin-result');
+        const diceContainer = document.getElementById('dice-container');
+        const diceResult = document.getElementById('dice-result');
+        const coinResult = document.getElementById('coin-result');
+        const payoutMessage = document.getElementById('payout-message');
+        const upiInput = document.getElementById('upi-id');
+        
+        // Initialize the app
+        function init() {
+            setupWheel();
+            checkAuthState();
+        }
+        
+        // Check auth state
+        function checkAuthState() {
+            auth.onAuthStateChanged((firebaseUser) => {
+                if (firebaseUser) {
+                    user = firebaseUser;
+                    userNameEl.textContent = user.displayName || 'User';
+                    loadUserData();
+                    showScreen('home-screen');
+                } else {
+                    showScreen('login-screen');
+                }
+            });
+        }
+        
+        // Google login
+        document.getElementById('google-login').addEventListener('click', () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).then((result) => {
+                // Save user data to Firebase
+                saveUserInfo(result.user);
+            }).catch((error) => {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            });
+        });
+        
+        // Save user info to Firebase
+        function saveUserInfo(user) {
+            // Get device ID (simplified for web)
+            const deviceId = localStorage.getItem('deviceId') || 'web_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('deviceId', deviceId);
+            
+            // Get IP (this is a simplified approach)
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    const userRef = database.ref('users/' + user.uid);
+                    userRef.update({
+                        name: user.displayName,
+                        email: user.email,
+                        deviceId: deviceId,
+                        ip: data.ip,
+                        lastLogin: new Date().toISOString()
+                    });
+                    
+                    // Initialize user data if not exists
+                    userRef.child('coins').once('value', (snapshot) => {
+                        if (!snapshot.exists()) {
+                            userRef.update({
+                                coins: 0,
+                                adsToday: 0,
+                                spinsLeft: 5,
+                                lastCheckin: null,
+                                lastPayouts: {
+                                    '10': 0,
+                                    '50': 0,
+                                    '100': 0
+                                }
+                            });
+                        }
+                    });
+                });
+        }
+        
+        // Load user data from Firebase
+        function loadUserData() {
+            if (!user) return;
+            
+            const userRef = database.ref('users/' + user.uid);
+            userRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    userData = {
+                        coins: data.coins || 0,
+                        adsToday: data.adsToday || 0,
+                        spinsLeft: data.spinsLeft || 5,
+                        lastCheckin: data.lastCheckin || null,
+                        lastPayouts: data.lastPayouts || {
+                            '10': 0,
+                            '50': 0,
+                            '100': 0
+                        }
+                    };
+                    
+                    // Update UI
+                    coinsEl.textContent = userData.coins;
+                    adsLeftEl.textContent = `Ads left today: ${20 - userData.adsToday}`;
+                    spinsLeftEl.textContent = `Free spins left today: ${userData.spinsLeft}`;
+                    
+                    // Update checkin status
+                    updateCheckinStatus();
+                }
+            });
+        }
+        
+        // Update checkin status
+        function updateCheckinStatus() {
+            if (!userData.lastCheckin) {
+                checkinBtn.disabled = false;
+                checkinMessage.textContent = '';
+                return;
+            }
+            
+            const lastCheckin = new Date(userData.lastCheckin);
+            const today = new Date();
+            
+            if (lastCheckin.toDateString() === today.toDateString()) {
+                checkinBtn.disabled = true;
+                checkinMessage.textContent = 'You already checked in today!';
+            } else {
+                checkinBtn.disabled = false;
+                checkinMessage.textContent = '';
+            }
+        }
+        
+        // Daily checkin
+        checkinBtn.addEventListener('click', () => {
+            if (!user) return;
+            
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            const rewards = [150, 5, 10, 20, 35, 50, 80]; // Sun to Sat
+            const reward = rewards[dayOfWeek];
+            
+            // Add coins
+            const newCoins = userData.coins + reward;
+            database.ref('users/' + user.uid).update({
+                coins: newCoins,
+                lastCheckin: today.toISOString()
+            });
+            
+            checkinBtn.disabled = true;
+            checkinMessage.textContent = `You earned ${reward} coins!`;
+            
+            // Show ad
+            showAd();
+        });
+        
+        // Watch ad
+        watchAdBtn.addEventListener('click', () => {
+            if (!user) return;
+            
+            if (userData.adsToday >= 20) {
+                adMessage.textContent = 'You have reached the daily limit (20 ads).';
+                return;
+            }
+            
+            // Random coins between 5-50
+            const reward = Math.floor(Math.random() * 46) + 5;
+            const newCoins = userData.coins + reward;
+            const newAdsToday = userData.adsToday + 1;
+            
+            database.ref('users/' + user.uid).update({
+                coins: newCoins,
+                adsToday: newAdsToday
+            });
+            
+            adMessage.textContent = `You earned ${reward} coins from this ad!`;
+            adsLeftEl.textContent = `Ads left today: ${20 - newAdsToday}`;
+            
+            // Show ad
+            showAd();
+        });
+        
+        // Setup wheel
+        function setupWheel() {
+            const sections = [
+                { text: '3', color: '#FF5252', chance: 30 },
+                { text: '25', color: '#FFEB3B', chance: 25 },
+                { text: '5', color: '#4CAF50', chance: 25 },
+                { text: '80', color: '#2196F3', chance: 5 },
+                { text: '0', color: '#9C27B0', chance: 5 },
+                { text: '40', color: '#FF9800', chance: 5 },
+                { text: '120', color: '#795548', chance: 4 },
+                { text: '500', color: '#E91E63', chance: 1 }
+            ];
+            
+            let html = '';
+            let cumulativeAngle = 0;
+            
+            sections.forEach((section, index) => {
+                const angle = 360 / sections.length;
+                const rotate = cumulativeAngle;
+                cumulativeAngle += angle;
+                
+                html += `
+                    <div class="wheel-section" 
+                         style="transform: rotate(${rotate}deg) skewY(${90 - angle}deg);
+                                background: ${section.color};
+                                width: 50%; height: 50%;">
+                        <div style="transform: skewY(${angle - 90}deg) rotate(${angle / 2}deg); 
+                                   position: absolute; width: 100%; text-align: center;">
+                            ${section.text}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            wheel.innerHTML = html;
+        }
+        
+        // Spin wheel
+        spinBtn.addEventListener('click', () => {
+            if (!user || userData.spinsLeft <= 0) return;
+            
+            // Disable button during spin
+            spinBtn.disabled = true;
+            
+            // Determine result based on weighted chance
+            const prizes = [
+                { value: 3, chance: 30 },
+                { value: 25, chance: 25 },
+                { value: 5, chance: 25 },
+                { value: 80, chance: 5 },
+                { value: 0, chance: 5 },
+                { value: 40, chance: 5 },
+                { value: 120, chance: 4 },
+                { value: 500, chance: 1 }
+            ];
+            
+            const total = prizes.reduce((sum, prize) => sum + prize.chance, 0);
+            let random = Math.random() * total;
+            let prize = null;
+            
+            for (const p of prizes) {
+                if (random < p.chance) {
+                    prize = p.value;
+                    break;
+                }
+                random -= p.chance;
+            }
+            
+            // Find the prize index for wheel positioning
+            const prizeIndex = [3, 25, 5, 80, 0, 40, 120, 500].indexOf(prize);
+            const sectionAngle = 360 / 8;
+            const targetAngle = 360 * 5 + (360 - (prizeIndex * sectionAngle + sectionAngle / 2));
+            
+            // Apply spin animation
+            wheel.style.transform = `rotate(${targetAngle}deg)`;
+            
+            // After spin completes
+            setTimeout(() => {
+                // Update user data
+                const newCoins = userData.coins + prize;
+                const newSpinsLeft = userData.spinsLeft - 1;
+                
+                database.ref('users/' + user.uid).update({
+                    coins: newCoins,
+                    spinsLeft: newSpinsLeft
+                });
+                
+                // Show result
+                spinResult.textContent = prize === 0 ? 
+                    'Better luck next time!' : 
+                    `You won ${prize} coins!`;
+                
+                spinsLeftEl.textContent = `Free spins left today: ${newSpinsLeft}`;
+                
+                // Re-enable button if spins left
+                spinBtn.disabled = newSpinsLeft <= 0;
+                
+                // Show ad
+                showAd();
+            }, 3000);
+        });
+        
+        // Dice game
+        function placeBet(type) {
+            if (!user) return;
+            
+            const betAmount = parseInt(document.getElementById('bet-amount').value);
+            if (!betAmount || betAmount <= 0 || betAmount > userData.coins) {
+                alert('Invalid bet amount!');
+                return;
+            }
+            
+            // Deduct coins
+            const newCoins = userData.coins - betAmount;
+            database.ref('users/' + user.uid).update({
+                coins: newCoins
+            });
+            
+            // Roll dice animation
+            const dice = diceContainer.querySelectorAll('.dice');
+            dice.forEach(die => {
+                die.textContent = '?';
+                die.classList.add('rolling');
+            });
+            
+            // Determine result after animation
+            setTimeout(() => {
+                const results = [
+                    Math.floor(Math.random() * 6) + 1,
+                    Math.floor(Math.random() * 6) + 1,
+                    Math.floor(Math.random() * 6) + 1
+                ];
+                
+                let sum = results.reduce((a, b) => a + b, 0);
+                let win = false;
+                
+                if (type === 'small' && sum >= 3 && sum <= 10) {
+                    win = true;
+                } else if (type === 'big' && sum >= 11 && sum <= 18) {
+                    win = true;
+                }
+                
+                // Show dice results
+                dice.forEach((die, index) => {
+                    die.textContent = results[index];
+                    die.classList.remove('rolling');
+                });
+                
+                // Calculate winnings
+                let winnings = 0;
+                if (win) {
+                    winnings = betAmount * 1.8; // 1.8x payout
+                    diceResult.textContent = `You won ${winnings} coins!`;
+                    diceResult.className = 'result win';
+                } else {
+                    diceResult.textContent = `You lost ${betAmount} coins. Try again!`;
+                    diceResult.className = 'result lose';
+                }
+                
+                // Update coins if won
+                if (win) {
+                    database.ref('users/' + user.uid).update({
+                        coins: newCoins + winnings
+                    });
+                }
+                
+                // Save bet history to Firebase
+                const betRef = database.ref('bets/' + user.uid).push();
+                betRef.set({
+                    type: type,
+                    amount: betAmount,
+                    result: win ? 'win' : 'lose',
+                    winnings: win ? winnings : 0,
+                    timestamp: new Date().toISOString()
+                });
+            }, 1000);
+        }
+        
+        // Coin flip game
+        function flipCoin(bet) {
+            if (!user) return;
+            
+            const betAmount = parseInt(document.getElementById('coin-bet-amount').value);
+            if (!betAmount || betAmount <= 0 || betAmount > userData.coins) {
+                alert('Invalid bet amount!');
+                return;
+            }
+            
+            // Deduct coins
+            const newCoins = userData.coins - betAmount;
+            database.ref('users/' + user.uid).update({
+                coins: newCoins
+            });
+            
+            // Flip animation
+            const coin = document.getElementById('coin');
+            coin.style.transform = 'rotateY(0deg)';
+            
+            setTimeout(() => {
+                // Random result (heads or tails)
+                const result = Math.random() < 0.5 ? 'heads' : 'tails';
+                const win = result === bet;
+                
+                // Show result
+                coin.textContent = result === 'heads' ? '🪙' : '🪙'; // Could use different emoji for tails
+                coin.style.transform = 'rotateY(720deg)';
+                
+                // Calculate winnings
+                let winnings = 0;
+                if (win) {
+                    winnings = betAmount * 1.9; // 1.9x payout
+                    coinResult.textContent = `You won ${winnings} coins!`;
+                    coinResult.className = 'result win';
+                } else {
+                    coinResult.textContent = `You lost ${betAmount} coins. Try again!`;
+                    coinResult.className = 'result lose';
+                }
+                
+                // Update coins if won
+                if (win) {
+                    database.ref('users/' + user.uid).update({
+                        coins: newCoins + winnings
+                    });
+                }
+                
+                // Save bet history to Firebase
+                const betRef = database.ref('coinFlips/' + user.uid).push();
+                betRef.set({
+                    bet: bet,
+                    amount: betAmount,
+                    result: result,
+                    win: win,
+                    winnings: win ? winnings : 0,
+                    timestamp: new Date().toISOString()
+                });
+            }, 50);
+        }
+        
+        // Payout functions
+        function selectPayout(coinsNeeded, amount) {
+            if (!user) return;
+            
+            if (userData.coins < coinsNeeded) {
+                payoutMessage.textContent = `You need ${coinsNeeded} coins for this payout.`;
+                payoutMessage.className = 'result lose';
+                selectedPayout = null;
+                return;
+            }
+            
+            // Check payout cooldown
+            const lastPayout = userData.lastPayouts[amount] || 0;
+            const now = new Date();
+            const daysPassed = (now - new Date(lastPayout)) / (1000 * 60 * 60 * 24);
+            
+            let cooldown = 0;
+            if (amount === 10) cooldown = 7;
+            else if (amount === 50) cooldown = 5;
+            else if (amount === 100) cooldown = 1;
+            
+            if (lastPayout && daysPassed < cooldown) {
+                payoutMessage.textContent = `You can request ₹${amount} again in ${Math.ceil(cooldown - daysPassed)} days.`;
+                payoutMessage.className = 'result lose';
+                selectedPayout = null;
+                return;
+            }
+            
+            selectedPayout = { coinsNeeded, amount };
+            payoutMessage.textContent = `Selected ₹${amount} payout (${coinsNeeded} coins)`;
+            payoutMessage.className = 'result';
+        }
+        
+        function submitPayout() {
+            if (!user || !selectedPayout) {
+                payoutMessage.textContent = 'Please select a payout option first.';
+                payoutMessage.className = 'result lose';
+                return;
+            }
+            
+            const upiId = upiInput.value.trim();
+            if (!upiId || !upiId.includes('@')) {
+                payoutMessage.textContent = 'Please enter a valid UPI ID.';
+                payoutMessage.className = 'result lose';
+                return;
+            }
+            
+            // Deduct coins
+            const newCoins = userData.coins - selectedPayout.coinsNeeded;
+            
+            // Update last payout time
+            const now = new Date().toISOString();
+            const updates = {
+                [`users/${user.uid}/coins`]: newCoins,
+                [`users/${user.uid}/lastPayouts/${selectedPayout.amount}`]: now
+            };
+            
+            // Save payout request
+            const payoutRef = database.ref('payouts').push();
+            updates[`payouts/${payoutRef.key}`] = {
+                userId: user.uid,
+                amount: selectedPayout.amount,
+                upiId: upiId,
+                coins: selectedPayout.coinsNeeded,
+                status: 'pending',
+                timestamp: now
+            };
+            
+            // Update all data
+            database.ref().update(updates)
+                .then(() => {
+                    payoutMessage.textContent = `Payout request for ₹${selectedPayout.amount} submitted!`;
+                    payoutMessage.className = 'result win';
+                    
+                    // Send Telegram notification
+                    sendTelegramNotification(selectedPayout.amount, upiId);
+                    
+                    // Reset selection
+                    selectedPayout = null;
+                    upiInput.value = '';
+                })
+                .catch((error) => {
+                    payoutMessage.textContent = 'Error submitting payout. Please try again.';
+                    payoutMessage.className = 'result lose';
+                    console.error('Payout error:', error);
+                });
+        }
+        
+        // Send Telegram notification
+        function sendTelegramNotification(amount, upiId) {
+    const chatId = '7481864780'; // Your verified chat ID
+    const token = '8370731946:AAHgEtAs0mCueXKXHZGMze_FB1RuBPcdlKY';
+    
+    // Escape all MarkdownV2 special characters
+    function escapeMarkdown(text) {
+        return String(text).replace(/[_*[\]()~`>#+-=|{}.!]/g, '\\$&');
+    }
+    
+    const text = `
+🆕 *New Payout Request* 🆕
+💰 *Amount:* ₹${escapeMarkdown(amount)}
+📱 *UPI:* \`${escapeMarkdown(upiId)}\`
+👤 *User:* ${escapeMarkdown(user.email || user.uid)}
+⏰ *Time:* ${escapeMarkdown(new Date().toLocaleString())}
+    `.trim();
+
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text: text,
+            parse_mode: 'MarkdownV2',
+            disable_web_page_preview: true
+        })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Telegram success:', data);
+        if (!data.ok) {
+            throw new Error(data.description || 'Telegram API error');
+        }
+    })
+    .catch(error => {
+        console.error('Telegram failed:', error);
+        // Fallback 1: Try without Markdown
+        sendPlainTextNotification(amount, upiId);
+    });
+}
+
+// Fallback plaintext version
+function sendPlainTextNotification(amount, upiId) {
+    const text = `NEW PAYOUT\nAmount: ₹${amount}\nUPI: ${upiId}\nUser: ${user.email || user.uid}`;
+    
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chat_id: chatId,
+            text: text,
+            disable_web_page_preview: true
+        })
+    })
+    .then(response => console.log('Plaintext fallback sent'))
+    .catch(error => console.error('Both methods failed:', error));
+}
+        
+        // Show ad (simplified)
+        function showAd() {
+            // In a real app, you would show an ad here
+            console.log('Showing ad...');
+            
+            // For demo purposes, we'll just insert a popunder script
+            const popunderScript = document.createElement('script');
+            popunderScript.type = 'text/javascript';
+            popunderScript.src = '//pl22290828.profitablecpmgate.com/d8/e7/d4/d8e7d4f812dd7b7f3707a5d011e4a8c6.js';
+            document.body.appendChild(popunderScript);
+        }
+        
+        // Screen navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            document.getElementById(screenId).classList.add('active');
+            
+            // Special case for home screen to update data
+            if (screenId === 'home-screen') {
+                loadUserData();
+            }
+        }
+        
+        // Initialize the app
+        window.addEventListener('load', init);
+    </script>
+    
+    <!-- Additional ad scripts -->
+    <script type='text/javascript' src='//pl22290833.profitablecpmgate.com/44/25/8d/44258d410f2500c32930fc7bd67c585f.js'></script>
+    <script async="async" data-cfasync="false" src="//pl22290839.profitablecpmgate.com/ea6b8b3c5e09713b59792b9b77820398/invoke.js"></script>
+    <div id="container-ea6b8b3c5e09713b59792b9b77820398"></div>
+    <script async="async" data-cfasync="false" src="//pl22290842.profitablecpmgate.com/ae947c812f3cb2123f5613be29e3aa6d/invoke.js"></script>
+    <div id="container-ae947c812f3cb2123f5613be29e3aa6d"></div>
+
+<!-- Add this where you want the button to appear (e.g., below the coin balance) -->
+<button id="tempBonusBtn" 
+        style="background: #4CAF50; 
+               color: white; 
+               border: none;
+               padding: 8px 15px;
+               border-radius: 5px;
+               margin-top: 10px;
+               font-weight: bold;">
+  +1000 Coins (Temp)
+</button>
+
+<script>
+  document.getElementById('tempBonusBtn').addEventListener('click', function() {
+    if (!user) {
+      alert('Please login first');
+      return;
+    }
+    
+    const newCoins = userData.coins + 1000;
+    database.ref('users/' + user.uid).update({
+      coins: newCoins
+    });
+    
+    // Visual feedback
+    this.textContent = '✓ Added!';
+    this.style.background = '#2E7D32';
+    setTimeout(() => {
+      this.textContent = '+1000 Coins (Temp)';
+      this.style.background = '#4CAF50';
+    }, 2000);
+    
+    console.log('Added 1000 coins');
+  });
+</script>
+
+</body>
+</html>
